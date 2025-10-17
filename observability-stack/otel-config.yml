@@ -1,0 +1,65 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  batch:
+        timeout: 200ms 
+        send_batch_size: 8192
+  attributes:
+    actions:
+      - key: team
+        action: insert
+        value: observability-framework
+      - key: env
+        action: insert
+        value: ${ENV}
+
+connectors:
+  spanmetrics:
+    dimensions:
+      - name: db.system
+      - name: db.name
+      - name: db.operation
+      - name: db.sql.table
+      - name: db.statement
+
+exporters:
+  loki:
+    endpoint: http://loki:3100/loki/api/v1/push
+    tls:
+      insecure: true
+  otlp/tempo:
+    endpoint: http://tempo:4317
+    tls:
+      insecure: true
+  prometheusremotewrite:
+    endpoint: http://prometheus:9090/api/v1/write
+    tls:
+      insecure: true
+
+service:
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: '0.0.0.0'
+                port: 8888
+  pipelines:
+    metrics:
+      receivers: [otlp,spanmetrics]
+      processors: [attributes]
+      exporters: [prometheusremotewrite]         
+    traces:
+      receivers: [otlp]
+      processors: [attributes]
+      exporters: [otlp/tempo,spanmetrics]
+    logs:
+      receivers: [otlp]
+      processors: [attributes]
+      exporters: [loki]

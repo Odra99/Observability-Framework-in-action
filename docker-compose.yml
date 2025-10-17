@@ -1,0 +1,32 @@
+services:
+  book-store:
+    image: book-store-demo:0.0.1-SNAPSHOT
+    build:
+      context: ../
+      dockerfile: book-store-demo/Dockerfile
+    ports:
+      - "8080:8080"
+    networks: [obs-net] 
+
+  library-app:
+    image: library-demo:0.0.1-SNAPSHOT
+    build:
+      context: ../
+      dockerfile: library-demo/Dockerfile
+    ports:
+      - "8081:8080"    
+    networks: [obs-net]
+  otel:
+    networks: [obs-net]
+  prometheus:
+    networks: [obs-net]
+  loki:
+    networks: [obs-net]
+  tempo:
+    networks: [obs-net]
+  grafana:
+    networks: [obs-net]
+
+networks:
+  obs-net:
+    name: obs-net

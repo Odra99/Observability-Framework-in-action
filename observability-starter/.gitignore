@@ -1,0 +1,29 @@
+# Build artifacts
+target/
+build/
+*.jar
+*.war
+*.class
+
+# IDE-specific files
+.idea/
+.vscode/
+.project
+.classpath
+.settings/
+
+# Log files
+*.log
+logs/
+
+# Environment-specific files (adjust as needed for your specific setup)
+application-dev.properties
+application-test.properties
+.env
+
+# Operating System specific files
+.DS_Store
+Thumbs.db
+
+# Dependency directories (if applicable)
+node_modules/

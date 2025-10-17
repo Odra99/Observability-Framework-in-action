@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: library-demo
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driverClassName: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+    defer-datasource-initialization: true
+  h2:
+    console:
+      enabled: true
+
+server:
+    port: 8080
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  tracing:
+    enabled: true    
+
+
+
+observability:
+  service:
+    name: ${spring.application.name}
+  metrics:
+      enabled: true
+  tracing:
+    enabled: true
+  logging:  
+    enabled: true
+    sanitize-keys:
+      - name
+
+otel:
+  instrumentation:
+    logback-appender:
+      experimental:
+        capture-mdc-attributes: "*"
+  service:
+    name: ${spring.application.name}
+  exporter:
+    otlp:
+      protocol: http/protobuf
+      endpoint: http://otel:4318
